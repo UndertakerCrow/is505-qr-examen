@@ -1,4 +1,4 @@
-FROM node:24-alpine
+FROM mcr.microsoft.com/devcontainers/javascript-node:24-bookworm
 WORKDIR /app
 ENV NODE_ENV=production PORT=3000 HOST=0.0.0.0
 COPY package*.json ./
