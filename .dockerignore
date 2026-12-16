@@ -1,0 +1,9 @@
+node_modules
+dist
+.git
+.github
+.env*
+*.log
+.data
+supabase/.temp
+supabase/.branches
