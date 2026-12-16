@@ -40,6 +40,8 @@ La base de datos vive en Supabase, por lo que los datos persisten al reiniciar e
 
 ## Integración y despliegue
 
+La versión publicada está disponible en https://is505-qr-examen.vercel.app. Cada push a `main` activa la verificación y, si pasa, el despliegue de producción.
+
 `.github/workflows/pipeline.yml` ejecuta las pruebas, la compilación y la construcción de la imagen en cada push y pull request a `examen` o `main`. Una prueba fallida deja el job `verify` en rojo y bloquea el job de despliegue.
 
 Para activar la publicación desde GitHub Actions, configura `SUPABASE_URL` y `SUPABASE_PUBLISHABLE_KEY` como variables de entorno de producción del proyecto en Vercel, y añade en GitHub Actions los secretos `VERCEL_TOKEN`, `VERCEL_ORG_ID` y `VERCEL_PROJECT_ID`. Después crea la variable de repositorio `VERCEL_DEPLOY_ENABLED=true`. El job de producción se ejecuta únicamente después de pasar `verify` y al hacer push a `main`. Configura `main` como rama de producción del proyecto Vercel y deja la publicación de producción a cargo de este workflow.
