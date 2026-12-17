@@ -26,6 +26,57 @@ Frase sugerida:
 
 "El mismo evento aparece en el formulario, en la respuesta de la API y en Supabase. La relación se establece con `tickets.eventId = events.id`: así la entrada queda conectada con el evento al que pertenece."
 
+### Cómo encontrar `/api/workspace` durante la grabación
+
+La ruta no aparece como un botón dentro de la interfaz. Es la API interna que usa el formulario para leer y guardar el espacio de trabajo.
+
+1. Iniciar la aplicación desde la carpeta del proyecto:
+
+```text
+npm start
+```
+
+2. Abrir `http://localhost:3000`.
+3. Presionar `F12` y abrir la pestaña **Network / Red**.
+4. Activar **Preserve log / Conservar registro** y recargar con `Ctrl+R`.
+5. En el filtro de Network escribir `workspace`.
+6. Aparecerá una solicitud `GET /api/workspace`. Seleccionarla y mostrar **Response / Respuesta**: allí se ve `revision` y `data`.
+7. Volver a la pestaña de la aplicación y pulsar **Crear evento**. Completar nombre, fecha y aforo; luego pulsar **Crear evento**.
+8. En Network aparecerá una solicitud `PUT /api/workspace`. Abrir **Payload / Carga** para mostrar el objeto `revision` y `data.events`.
+9. Pulsar **Emitir entrada**, escribir el alias del participante y confirmar. En la siguiente solicitud `PUT` se observa `data.tickets`, incluyendo `eventId`, `code` y `checkedIn:false`.
+10. Abrir **Validar código**, usar el mismo código una vez y revisar otro `PUT`: ahora `checkedIn:true`.
+11. Repetir el mismo código. La interfaz muestra **Esta entrada ya se utilizó. Se rechazó el segundo ingreso.**; esta segunda lectura no debe generar un guardado válido.
+
+Si se quiere mostrar la API directamente, abrir una pestaña nueva con `http://localhost:3000/api/workspace`. La respuesta es JSON. Para producción se puede usar `https://is505-qr-examen.vercel.app/api/workspace`.
+
+La solicitud del navegador llega a `api/workspace.js`. El servidor valida la sesión y llama internamente a Supabase mediante `server/db.mjs`; por eso en Network se muestra `/api/workspace` y no la URL de Supabase.
+
+### Cómo mostrar la relación en Supabase
+
+1. Abrir el proyecto `modelado_agil` en Supabase.
+2. Entrar a **SQL Editor** y ejecutar esta consulta de lectura:
+
+```sql
+select
+  e.id as event_id,
+  e.name as event_name,
+  t.id as ticket_id,
+  t.name as attendee,
+  t.code,
+  t."eventId",
+  t."checkedIn"
+from pase.events e
+join pase.tickets t
+  on t.space = e.space
+ and t."eventId" = e.id
+order by e.position, t.position;
+```
+
+3. Mostrar que `tickets.eventId` tiene el mismo valor que `events.id`.
+4. Explicar que esa coincidencia conecta la entrada con el evento que la emitió.
+
+No mostrar `.env.local`, contraseñas, tokens ni claves en el video.
+
 ## 1:45 - 2:30 | Docker
 
 En la terminal ejecutar:
