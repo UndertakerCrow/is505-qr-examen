@@ -9,3 +9,5 @@ dist/
 *.sqlite*
 supabase/.temp/
 supabase/.branches/
+output/
+tmp/
